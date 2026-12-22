@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Card Battle</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    text-align: center;
+}
+
+header {
+    color: white;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.game-box {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px #0003;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.player {
+    padding: 18px;
+    background: #f0edff;
+    border: 3px solid transparent;
+    border-radius: 12px;
+}
+
+.player.active {
+    border-color: #764ba2;
+    background: #e5dcff;
+}
+
+.player h2 {
+    font-size: 18px;
+}
+
+.player p {
+    font-size: 30px;
+    font-weight: bold;
+    color: #764ba2;
+    margin-top: 8px;
+}
+
+.turn {
+    padding: 15px;
+    background: #fff3cd;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.info div {
+    background: #f0edff;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.info span {
+    color: #764ba2;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 440px;
+    margin: auto;
+}
+
+.card {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card:hover:not(:disabled) {
+    transform: scale(1.05);
+}
+
+.card.flipped {
+    background: #e8e2ff;
+}
+
+.card.matched {
+    background: #b9f6ca;
+    cursor: default;
+}
+
+.card:disabled {
+    cursor: default;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    background: #764ba2;
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+.reset {
+    background: #ff758c;
+}
+
+.result {
+    display: none;
+    background: #d5f8df;
+    color: #176b32;
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 20px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+footer {
+    color: white;
+    margin-top: 25px;
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 10px;
+    }
+
+    .game-box {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    .game-board {
+        gap: 8px;
+    }
+
+    .card {
+        font-size: 25px;
+    }
+
+    .player h2 {
+        font-size: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🧠 Memory Card Battle</h1>
+    <p>Challenge your friend and test your memory!</p>
+</header>
+
+<div class="game-box">
+
+    <!-- Scoreboard -->
+
+    <div class="scoreboard">
+
+        <div class="player active" id="player1">
+            <h2>🔵 Player 1</h2>
+            <p id="score1">0</p>
+            <small>Points</small>
+        </div>
+
+        <div class="player" id="player2">
+            <h2>🔴 Player 2</h2>
+            <p id="score2">0</p>
+            <small>Points</small>
+        </div>
+
+    </div>
+
+    <!-- Turn Information -->
+
+    <div class="turn" id="turn">
+        Player 1's Turn 🎯
+    </div>
+
+    <!-- Game Information -->
+
+    <div class="info">
+
+        <div>⏱️ Time: <span id="timer">00:00</span></div>
+
+        <div>🃏 Matches: <span id="matches">0/8</span></div>
+
+        <div>🎮 Moves: <span id="moves">0</span></div>
+
+    </div>
+
+    <!-- Game Board -->
+
+    <div class="game-board" id="gameBoard"></div>
+
+    <!-- Buttons -->
+
+    <div class="controls">
+
+        <button class="btn" id="newGame">
+            🔄 New Game
+        </button>
+
+        <button class="btn reset" id="resetScores">
+            🏆 Reset Scores
+        </button>
+
+    </div>
+
+    <!-- Winner -->
+
+    <div class="result" id="result"></div>
+
+</div>
+
+<footer>
+    <p>Made with ❤️ | Memory Card Battle</p>
+</footer>
+
+</div>
+
+<script>
+
+// ===============================
+// GAME VARIABLES
+// ===============================
+
+const symbols = [
+    "🍎", "🍌", "🍇", "🍓",
+    "🍕", "🍔", "🚀", "⚽"
+];
+
+let firstCard = null;
+let secondCard = null;
+
+let currentPlayer = 1;
+
+let scores = {
+    1: 0,
+    2: 0
+};
+
+let matches = 0;
+let moves = 0;
+
+let locked = false;
+let gameFinished = false;
+
+let startTime = null;
+let timerInterval = null;
+
+
+// ===============================
+// GET HTML ELEMENTS
+// ===============================
+
+const board = document.getElementById("gameBoard");
+const turn = document.getElementById("turn");
+const result = document.getElementById("result");
+
+
+// ===============================
+// SHUFFLE FUNCTION
+// ===============================
+
+function shuffle(array) {
+
+    for (let i = array.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [array[i], array[j]] = [array[j], array[i]];
+
+    }
+
+    return array;
+}
+
+
+// ===============================
+// CREATE CARDS
+// ===============================
+
+function createCards() {
+
+    board.innerHTML = "";
+
+    const deck = shuffle([...symbols, ...symbols]);
+
+    deck.forEach((symbol) => {
+
+        const card = document.createElement("button");
+
+        card.type = "button";
+        card.className = "card";
+        card.textContent = "?";
+        card.dataset.symbol = symbol;
+
+        card.addEventListener("click", function() {
+
+            handleCardClick(card);
+
+        });
+
+        board.appendChild(card);
+
+    });
+
+}
+
+
+// ===============================
+// CARD CLICK FUNCTION
+// ===============================
+
+function handleCardClick(card) {
+
+    if (gameFinished || locked) return;
+
+    if (card === firstCard) return;
+
+    if (card.classList.contains("flipped")) return;
+
+    if (card.classList.contains("matched")) return;
+
+    // Start timer
+    if (startTime === null) {
+
+        startTime = Date.now();
+
+        timerInterval = setInterval(updateTimer, 1000);
+
+    }
+
+    card.classList.add("flipped");
+
+    card.textContent = card.dataset.symbol;
+
+    card.disabled = true;
+
+    if (firstCard === null) {
+
+        firstCard = card;
+
+        return;
+
+    }
+
+    secondCard = card;
+
+    moves++;
+
+    document.getElementById("moves").textContent = moves;
+
+    checkCards();
+
+}
+
+
+// ===============================
+// CHECK MATCH
+// ===============================
+
+function checkCards() {
+
+    locked = true;
+
+    const isMatch =
+        firstCard.dataset.symbol === secondCard.dataset.symbol;
+
+    if (isMatch) {
+
+        firstCard.classList.add("matched");
+
+        secondCard.classList.add("matched");
+
+        scores[currentPlayer]++;
+
+        matches++;
+
+        updateScores();
+
+        document.getElementById("matches").textContent =
+            matches + "/8";
+
+        firstCard = null;
+        secondCard = null;
+
+        locked = false;
+
+        if (matches === 8) {
+
+            finishGame();
+
+        } else {
+
+            turn.textContent =
+                "Player " + currentPlayer +
+                " found a match! 🎉 Play again!";
+
+        }
+
+    } else {
+
+        turn.textContent = "No match! Changing player...";
+
+        setTimeout(function() {
+
+            firstCard.textContent = "?";
+            secondCard.textContent = "?";
+
+            firstCard.classList.remove("flipped");
+            secondCard.classList.remove("flipped");
+
+            firstCard.disabled = false;
+            secondCard.disabled = false;
+
+            firstCard = null;
+            secondCard = null;
+
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+
+            updateTurn();
+
+            locked = false;
+
+        }, 1000);
+
+    }
+
+}
+
+
+// ===============================
+// UPDATE SCORES
+// ===============================
+
+function updateScores() {
+
+    document.getElementById("score1").textContent = scores[1];
+
+    document.getElementById("score2").textContent = scores[2];
+
+}
+
+
+// ===============================
+// UPDATE TURN
+// ===============================
+
+function updateTurn() {
+
+    turn.textContent = "Player " + currentPlayer + "'s Turn 🎯";
+
+    document.getElementById("player1")
+        .classList.toggle("active", currentPlayer === 1);
+
+    document.getElementById("player2")
+        .classList.toggle("active", currentPlayer === 2);
+
+}
+
+
+// ===============================
+// TIMER
+// ===============================
+
+function updateTimer() {
+
+    if (startTime === null) return;
+
+    const elapsed = Math.floor(
+        (Date.now() - startTime) / 1000
+    );
+
+    const minutes = Math.floor(elapsed / 60);
+
+    const seconds = elapsed % 60;
+
+    document.getElementById("timer").textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0");
+
+}
+
+
+// ===============================
+// FINISH GAME
+// ===============================
+
+function finishGame() {
+
+    gameFinished = true;
+
+    clearInterval(timerInterval);
+
+    document.querySelectorAll(".card").forEach(function(card) {
+
+        card.disabled = true;
+
+    });
+
+    document.getElementById("player1")
+        .classList.remove("active");
+
+    document.getElementById("player2")
+        .classList.remove("active");
+
+    result.style.display = "block";
+
+    if (scores[1] > scores[2]) {
+
+        result.textContent =
+            "🏆 Player 1 Wins! Congratulations!";
+
+    } else if (scores[2] > scores[1]) {
+
+        result.textContent =
+            "🏆 Player 2 Wins! Congratulations!";
+
+    } else {
+
+        result.textContent =
+            "🤝 It's a Draw! Great Game!";
+
+    }
+
+    turn.textContent = "Game Completed! 🎉";
+
+}
+
+
+// ===============================
+// START NEW GAME
+// ===============================
+
+function newGame() {
+
+    clearInterval(timerInterval);
+
+    firstCard = null;
+    secondCard = null;
+
+    currentPlayer = 1;
+
+    scores = {
+        1: 0,
+        2: 0
+    };
+
+    matches = 0;
+    moves = 0;
+
+    locked = false;
+    gameFinished = false;
+
+    startTime = null;
+    timerInterval = null;
+
+    document.getElementById("timer").textContent = "00:00";
+
+    document.getElementById("matches").textContent = "0/8";
+
+    document.getElementById("moves").textContent = "0";
+
+    result.style.display = "none";
+
+    updateScores();
+
+    updateTurn();
+
+    createCards();
+
+}
+
+
+// ===============================
+// BUTTON EVENTS
+// ===============================
+
+document.getElementById("newGame")
+    .addEventListener("click", newGame);
+
+document.getElementById("resetScores")
+    .addEventListener("click", newGame);
+
+
+// ===============================
+// INITIALIZE GAME
+// ===============================
+
+newGame();
+
+</script>
+
+</body>
+</html>
